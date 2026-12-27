@@ -66,7 +66,7 @@ function Header({ backendStatus = 'checking', serviceInfo }) {
               SentimentLab
             </Typography>
             <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
-              Zero-Shot Sentiment &amp; Emotion Classifier
+              Local Sentiment &amp; Emotion Classifier
             </Typography>
           </Box>
         </Box>
@@ -142,8 +142,8 @@ function Header({ backendStatus = 'checking', serviceInfo }) {
                 SERVICE DETAILS
               </Typography>
               <InfoRow label="API base URL" value={API_BASE_URL} />
-              <InfoRow label="Model" value={serviceInfo?.model ?? 'Gemini'} />
-              <InfoRow label="Mode" value={serviceInfo?.mode ?? 'Zero-shot'} />
+              <InfoRow label="Model" value={serviceInfo?.model ?? 'Hugging Face'} />
+              <InfoRow label="Mode" value={serviceInfo?.mode ?? 'Local pretrained classifiers'} />
               <InfoRow label="Baseline" value={serviceInfo?.baseline ?? 'VADER'} />
               <InfoRow label="Input language" value={serviceInfo?.input_language ?? 'English'} />
               <InfoRow
@@ -155,7 +155,7 @@ function Header({ backendStatus = 'checking', serviceInfo }) {
                 value={
                   serviceInfo?.pipeline === 'live'
                     ? 'Live processing layer'
-                    : 'Temporary mock classifications'
+                    : 'Local model classifications'
                 }
               />
             </Box>

@@ -26,9 +26,9 @@ function AppFooter({ serviceInfo }) {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
         <BoltOutlined sx={{ fontSize: 18, color: 'text.primary' }} />
-        <FooterItem label="Model" value={serviceInfo?.model ?? 'Gemini'} />
+        <FooterItem label="Model" value={serviceInfo?.model ?? 'Hugging Face'} />
         <Divider orientation="vertical" flexItem sx={{ my: 0.5 }} />
-        <FooterItem label="Mode" value={serviceInfo?.mode ?? 'Zero-shot'} />
+        <FooterItem label="Mode" value={serviceInfo?.mode ?? 'Local pretrained classifiers'} />
         <Divider orientation="vertical" flexItem sx={{ my: 0.5 }} />
         <FooterItem label="Baseline" value={serviceInfo?.baseline ?? 'VADER'} />
         <Divider orientation="vertical" flexItem sx={{ my: 0.5 }} />

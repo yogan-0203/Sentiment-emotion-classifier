@@ -4,19 +4,11 @@ from pydantic import BaseModel
 try:
     from processing_layer import MAX_LENGTH, process_text
     from baseline import analyze_baseline
-    from prompt import PROMPT_VERSION, build_system_prompt, build_user_message
-    from llm_client import get_classification
-    from response_schema import ClassificationResponse
+    from local_classifier import classify_text
 except ImportError:  # pragma: no cover - fallback for package-style import
     from backend.processing_layer import MAX_LENGTH, process_text
     from backend.baseline import analyze_baseline
-    from backend.prompt import (
-        PROMPT_VERSION,
-        build_system_prompt,
-        build_user_message,
-    )
-    from backend.llm_client import get_classification
-    from backend.response_schema import ClassificationResponse
+    from backend.local_classifier import classify_text
 
 
 router = APIRouter()
@@ -41,10 +33,10 @@ def health() -> dict:
     """Return backend status and config."""
     return {
         "service": "SentimentLab",
-        "version": PROMPT_VERSION,
-        "pipeline": "processing_layer -> VADER baseline -> prompt -> llm_client (Gemini) -> response_schema",
-        "model": "Gemini",
-        "mode": "Zero-shot",
+        "version": "2.0",
+        "pipeline": "processing_layer -> local Hugging Face classifiers + VADER baseline",
+        "model": "RoBERTa sentiment + GoEmotions + TweetEval irony",
+        "mode": "Local pretrained classifiers",
         "baseline": "VADER",
         "input_language": "English",
         "max_input_length": MAX_LENGTH,
@@ -54,7 +46,7 @@ def health() -> dict:
 
 @router.post("/classify")
 def classify(payload: ClassifyRequest) -> dict:
-    """Classify raw text via the Phase 1 pipeline, in order."""
+    """Classify raw text with local Hugging Face models and a VADER baseline."""
     raw_text = payload.text
 
     # 1. Validate input (reject empty, whitespace-only, >2000 chars).
@@ -95,40 +87,26 @@ def classify(payload: ClassifyRequest) -> dict:
             status_code=500, detail=f"Baseline failed: {error}"
         ) from error
 
-    # 4-5. Build Gemini system prompt + user message (wrapped text).
+    # 4. Run both pretrained classifiers locally.
     try:
-        system_prompt = build_system_prompt()
-        user_message = build_user_message(wrapped_text)
+        classification = classify_text(clean_text)
     except Exception as error:
         raise HTTPException(
-            status_code=500, detail=f"Prompt failed: {error}"
+            status_code=503, detail=f"Local Hugging Face model unavailable: {error}"
         ) from error
 
-    # 6. Call Gemini.
-    try:
-        raw_response = get_classification(system_prompt, user_message)
-    except Exception as error:
-        raise HTTPException(
-            status_code=503, detail=f"Gemini/API unavailable: {error}"
-        ) from error
-
-    # 7. Validate Gemini JSON against ClassificationResponse.
-    try:
-        gemini = ClassificationResponse.model_validate_json(raw_response)
-    except Exception as error:
-        raise HTTPException(
-            status_code=503, detail=f"Invalid Gemini response: {error}"
-        ) from error
-
-    # 8-9. Agreement + one structured JSON response (no tags in output).
+    # Keep the nested response contract consumed by the frontend.
     return {
-        "original_text": result.original_text,
-        "processed_text": clean_text,
-        "sentiment": gemini.sentiment,
-        "emotion": gemini.emotion,
-        "confidence_score": gemini.confidence_score,
-        "explanation": gemini.explanation,
-        "vader_sentiment": baseline_result.vader_sentiment,
-        "vader_compound_score": baseline_result.compound_score,
-        "agreement": gemini.sentiment == baseline_result.vader_sentiment,
+        "text": clean_text,
+        "model": {
+            "sentiment": classification.sentiment,
+            "emotion": classification.emotion,
+            "confidence": classification.confidence_score,
+            "reasoning": classification.explanation,
+        },
+        "vader": {
+            "sentiment": baseline_result.vader_sentiment,
+            "compound": baseline_result.compound_score,
+        },
+        "agreement": classification.sentiment == baseline_result.vader_sentiment,
     }

@@ -16,13 +16,15 @@ function ComparisonField({ label, value, valueColor }) {
   )
 }
 
-function VaderComparisonPanel({ vader, llm, hasResult }) {
+function VaderComparisonPanel({ vader, model, hasResult }) {
   const vaderSentiment = vader?.sentiment ?? '--'
   const compound =
     hasResult && typeof vader?.compound === 'number' ? vader.compound.toFixed(2) : '--'
 
   const agrees =
-    hasResult && llm?.sentiment && vader?.sentiment ? llm.sentiment === vader.sentiment : null
+    hasResult && model?.sentiment && vader?.sentiment
+      ? model.sentiment === vader.sentiment
+      : null
   const agreementLabel = agrees === null ? '--' : agrees ? 'Agreement' : 'Disagreement'
   const agreementColor = agrees === null ? 'text.primary' : agrees ? 'success.main' : 'warning.main'
 
@@ -57,7 +59,7 @@ function VaderComparisonPanel({ vader, llm, hasResult }) {
         {agreementLabel}
       </Typography>
       <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
-        LLM and VADER agreement status
+        Local model and VADER agreement status
       </Typography>
     </SectionBox>
   )

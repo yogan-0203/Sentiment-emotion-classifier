@@ -81,7 +81,7 @@ function AnalyzerPage() {
   const metrics = {
     accuracy: result?.metrics?.accuracy ?? null,
     macroPrecision: result?.metrics?.macro_precision ?? null,
-    confidence: result?.llm?.confidence ?? null,
+    confidence: result?.model?.confidence ?? null,
     compound: result?.vader?.compound ?? null,
   }
 
