@@ -6,7 +6,7 @@
  * `fetch()` themselves, so the UI stays independent from the backend.
  *
  * The API contract (Layer 2) is:
- *   POST /classify  -> { text, llm: { sentiment, emotion, confidence, reasoning },
+ *   POST /classify  -> { text, model: { sentiment, emotion, confidence, reasoning },
  *                        vader: { sentiment, compound }, metrics?: { accuracy, macro_precision } }
  *   GET  /health    -> { status, service, version, pipeline, model, mode, baseline,
  *                        input_language, max_input_length }

@@ -15,7 +15,7 @@ function AnalyzeTextPanel({ text, onTextChange, onClear, onAnalyze, isLoading, m
         </Typography>
       </Box>
       <Typography sx={{ mt: 0.75, mb: 2.5, fontSize: '0.8125rem', color: 'text.secondary' }}>
-        Classify sentiment and emotion using a zero-shot LLM and compare the result with VADER.
+        Classify sentiment and emotion locally with pretrained models and compare the result with VADER.
       </Typography>
 
       <Box sx={{ position: 'relative' }}>

@@ -77,10 +77,10 @@ function StateMessage({ isLoading, errorMessage, hasResult, lastAnalyzedText }) 
 }
 
 function ClassificationResultsPanel({ result, isLoading, errorMessage, lastAnalyzedText }) {
-  const llm = result?.llm ?? null
+  const model = result?.model ?? null
   const vader = result?.vader ?? null
   const hasResult = Boolean(result)
-  const confidence = typeof llm?.confidence === 'number' ? llm.confidence : null
+  const confidence = typeof model?.confidence === 'number' ? model.confidence : null
   const confidencePercent = confidence === null ? 0 : Math.round(confidence * 100)
 
   return (
@@ -112,11 +112,11 @@ function ClassificationResultsPanel({ result, isLoading, errorMessage, lastAnaly
         }}
       >
         <ResultField label="Sentiment">
-          <ResultValue value={llm?.sentiment ?? '--'} />
+          <ResultValue value={model?.sentiment ?? '--'} />
         </ResultField>
 
         <ResultField label="Emotion">
-          <ResultValue value={llm?.emotion ?? '--'} />
+          <ResultValue value={model?.emotion ?? '--'} />
         </ResultField>
 
         <ResultField label="Confidence Level">
@@ -145,11 +145,11 @@ function ClassificationResultsPanel({ result, isLoading, errorMessage, lastAnaly
         }}
       >
         <ModelExplanationPanel
-          explanation={llm?.reasoning}
+          explanation={model?.reasoning}
           isLoading={isLoading}
           hasResult={hasResult}
         />
-        <VaderComparisonPanel vader={vader} llm={llm} hasResult={hasResult} />
+        <VaderComparisonPanel vader={vader} model={model} hasResult={hasResult} />
       </Box>
     </Card>
   )
