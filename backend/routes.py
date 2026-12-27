@@ -35,7 +35,7 @@ def health() -> dict:
         "service": "SentimentLab",
         "version": "2.0",
         "pipeline": "processing_layer -> local Hugging Face classifiers + VADER baseline",
-        "model": "RoBERTa sentiment + GoEmotions",
+        "model": "RoBERTa sentiment + GoEmotions + TweetEval irony",
         "mode": "Local pretrained classifiers",
         "baseline": "VADER",
         "input_language": "English",

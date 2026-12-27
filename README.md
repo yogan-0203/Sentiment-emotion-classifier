@@ -4,10 +4,11 @@ SentimentLab classifies English text with two pretrained Hugging Face models run
 
 - Sentiment: [`cardiffnlp/twitter-roberta-base-sentiment-latest`](https://huggingface.co/cardiffnlp/twitter-roberta-base-sentiment-latest)
 - Emotion: [`SamLowe/roberta-base-go_emotions`](https://huggingface.co/SamLowe/roberta-base-go_emotions)
+- Irony/sarcasm detection: [`cardiffnlp/twitter-roberta-base-irony`](https://huggingface.co/cardiffnlp/twitter-roberta-base-irony)
 
-The emotion model predicts GoEmotions categories; categories not present in its label set are mapped to the closest supported app label.
+The irony detector is trained on TweetEval social-media posts. When it detects irony above the confidence threshold, the result uses `sarcasm` as the emotion. If the sentiment model's positive prediction is likely literal wording, the classifier reports negative sentiment and explains the polarity adjustment. Other emotions come from GoEmotions, with categories absent from its label set mapped to the closest supported app label.
 
-The backend also reports a VADER sentiment baseline. Classification does not call Gemini or another hosted LLM. The model weights are downloaded from Hugging Face when the backend starts for the first time and then reused from the local Hugging Face cache. An internet connection is needed for that initial download; subsequent inference runs locally on CPU. The API starts accepting requests after both models finish loading.
+The backend also reports a VADER sentiment baseline. Model weights are downloaded from Hugging Face when the backend starts for the first time and then reused from the local Hugging Face cache. An internet connection is needed for that initial download; subsequent inference runs locally on CPU. The API starts accepting requests after all three models finish loading.
 
 ## Run locally
 
@@ -26,7 +27,7 @@ The backend also reports a VADER sentiment baseline. Classification does not cal
    uvicorn backend.main:app --reload
    ```
 
-   On the first start, the backend downloads both model checkpoints before it accepts requests, so allow extra time and disk space.
+   On the first start, the backend downloads all three model checkpoints before it accepts requests, so allow extra time and disk space.
 
 3. In a second terminal, install the frontend dependencies and start Vite:
 
